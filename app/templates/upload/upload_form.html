@@ -1,0 +1,86 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import csrf_field %}
+
+{% block title %}Subir recurso | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page">
+<div class="container container--narrow">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Comparte con la comunidad</p>
+            <h1 class="page-title">Subir recurso</h1>
+        </div>
+
+        <a class="btn btn-ghost" href="{{ url_for('upload.mis_recursos') }}">Mis recursos</a>
+    </header>
+
+    <section class="panel">
+
+        <form id="upload-form" class="form" method="post"
+              action="{{ url_for('upload.subir') }}"
+              enctype="multipart/form-data"
+              data-max-mb="{{ max_upload_mb }}"
+              data-allowed="{{ allowed_extensions|join(',') }}">
+
+            {{ csrf_field() }}
+
+            <div class="field">
+                <label for="title">Título</label>
+                <input class="input" id="title" name="title" type="text"
+                       value="{{ form.get('title', '') }}"
+                       minlength="3" maxlength="150" required>
+            </div>
+
+            <div class="field">
+                <label for="category">Categoría</label>
+                <select class="input" id="category" name="category" required>
+                    <option value="" disabled {% if not form.get('category') %}selected{% endif %}>Elige una categoría</option>
+                    {% for c in categories %}
+                        <option value="{{ c }}" {% if c == form.get('category') %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="description">Descripción <span class="optional">(opcional)</span></label>
+                <textarea class="input" id="description" name="description"
+                          rows="4" maxlength="1000">{{ form.get('description', '') }}</textarea>
+            </div>
+
+            <div class="field">
+                <label for="file">Archivo</label>
+
+                <div class="dropzone" id="dropzone">
+                    <input class="dropzone-input" id="file" name="file" type="file" required>
+                    <p class="dropzone-title">Arrastra tu archivo aquí o haz clic para elegirlo</p>
+                    <p class="dropzone-hint">Hasta {{ max_upload_mb }} MB · {{ allowed_extensions|join(', ') }}</p>
+                    <p class="dropzone-file" id="dropzone-file" hidden></p>
+                </div>
+
+                <p class="field-error" id="file-error" role="alert" hidden></p>
+            </div>
+
+            {% if not current_user.is_admin %}
+                <p class="note">Un administrador revisará tu recurso antes de publicarlo en la biblioteca.</p>
+            {% endif %}
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="upload-submit">Subir recurso</button>
+                <a class="btn btn-ghost" href="{{ url_for('main.biblioteca') }}">Cancelar</a>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+</main>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

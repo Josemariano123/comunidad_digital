@@ -1,29 +1,175 @@
 {% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import pagination, file_icon %}
 
-{% block title %}Comunidad Digital | Biblioteca{% endblock %}
-
+{% block title %}Biblioteca | Comunidad Digital{% endblock %}
 {% block body_class %}is-page{% endblock %}
 
 {% block content %}
+<main class="app-page">
+<div class="container">
 
-<main class="page-main">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Recursos de la comunidad</p>
+            <h1 class="page-title">Biblioteca</h1>
+        </div>
 
-    <section class="page-card">
+        <a class="btn btn-secondary" href="{{ url_for('upload.subir') }}">Subir un recurso</a>
+    </header>
 
-        <h1 class="page-title">Biblioteca</h1>
+    <!-- Buscador y filtros -->
+    <form class="toolbar" method="get" action="{{ url_for('main.biblioteca') }}" role="search">
 
-        <p class="page-text">
-            Aquí aparecerán los recursos que la comunidad comparta:
-            documentos, código y archivos. Todavía no hay recursos
-            publicados.
+        <div class="field field--grow">
+            <label for="q">Buscar</label>
+            <input class="input" id="q" name="q" type="search" value="{{ q }}"
+                   placeholder="Título, descripción o nombre de archivo" maxlength="100">
+        </div>
+
+        <div class="field">
+            <label for="categoria">Categoría</label>
+            <select class="input" id="categoria" name="categoria">
+                <option value="">Todas</option>
+                {% for c in categories %}
+                    <option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="orden">Ordenar por</label>
+            <select class="input" id="orden" name="orden">
+                {% for key, label in sort_options.items() %}
+                    <option value="{{ key }}" {% if key == orden %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="toolbar-actions">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+            {% if q or categoria or orden != 'recientes' %}
+                <a class="btn btn-ghost" href="{{ url_for('main.biblioteca') }}">Limpiar</a>
+            {% endif %}
+        </div>
+
+    </form>
+
+    <div class="results-bar">
+        <p class="results-count">
+            {{ pg.total }} recurso{{ '' if pg.total == 1 else 's' }}
+            {% if q %}para «{{ q }}»{% endif %}
+            {% if categoria %}en {{ categoria }}{% endif %}
         </p>
 
-        <a class="btn-explore btn-explore--compact" href="{{ url_for('main.index') }}">
-            Volver al inicio
-        </a>
+        <div class="view-toggle" role="group" aria-label="Forma de mostrar los resultados">
+            <button type="button" class="view-btn" data-view="grid" aria-pressed="true">Cuadrícula</button>
+            <button type="button" class="view-btn" data-view="table" aria-pressed="false">Tabla</button>
+        </div>
+    </div>
 
-    </section>
+    {% if pg.items %}
 
+        <div class="catalog" id="catalog" data-view="grid">
+
+            <!-- Vista cuadricula -->
+            <div class="resource-grid">
+                {% for r in pg.items %}
+                    <article class="resource-card">
+
+                        <div class="resource-card-top">
+                            {{ file_icon(r) }}
+                            <span class="chip">{{ r.category }}</span>
+                        </div>
+
+                        <h2 class="resource-title">{{ r.title }}</h2>
+
+                        {% if r.description %}
+                            <p class="resource-desc">{{ r.description }}</p>
+                        {% endif %}
+
+                        <dl class="resource-meta">
+                            <div><dt>Autor</dt><dd>{{ r.uploader.username if r.uploader else 'Anónimo' }}</dd></div>
+                            <div><dt>Fecha</dt><dd>{{ r.created_at|fecha }}</dd></div>
+                            <div><dt>Tamaño</dt><dd>{{ r.file_size|tamano }}</dd></div>
+                            <div><dt>Descargas</dt><dd>{{ r.downloads }}</dd></div>
+                        </dl>
+
+                        <a class="btn btn-secondary btn-block"
+                           href="{{ url_for('main.descargar', resource_id=r.id) }}">Descargar</a>
+
+                    </article>
+                {% endfor %}
+            </div>
+
+            <!-- Vista tabla -->
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Recurso</th>
+                            <th scope="col">Categoría</th>
+                            <th scope="col">Autor</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tamaño</th>
+                            <th scope="col">Descargas</th>
+                            <th scope="col"><span class="sr-only">Acción</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in pg.items %}
+                            <tr>
+                                <td>
+                                    <div class="cell-title">
+                                        {{ file_icon(r) }}
+                                        <div>
+                                            <strong>{{ r.title }}</strong>
+                                            {% if r.description %}
+                                                <span class="cell-sub">{{ r.description|truncate(90) }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="chip">{{ r.category }}</span></td>
+                                <td>{{ r.uploader.username if r.uploader else 'Anónimo' }}</td>
+                                <td>{{ r.created_at|fecha }}</td>
+                                <td>{{ r.file_size|tamano }}</td>
+                                <td>{{ r.downloads }}</td>
+                                <td>
+                                    <div class="cell-actions">
+                                        <a class="btn btn-secondary btn-sm"
+                                           href="{{ url_for('main.descargar', resource_id=r.id) }}">Descargar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        {{ pagination(pg, 'main.biblioteca', q=q, categoria=categoria, orden=orden) }}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>No hay recursos para mostrar</h2>
+            {% if q or categoria %}
+                <p>Prueba con otras palabras o quita los filtros.</p>
+                <a class="btn btn-secondary" href="{{ url_for('main.biblioteca') }}">Ver todos</a>
+            {% else %}
+                <p>Todavía no hay recursos publicados. ¡Sé la primera persona en compartir uno!</p>
+                <a class="btn btn-primary" href="{{ url_for('upload.subir') }}">Subir un recurso</a>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</div>
 </main>
+{% endblock %}
 
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/biblioteca.js') }}"></script>
 {% endblock %}

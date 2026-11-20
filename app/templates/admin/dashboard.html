@@ -1,0 +1,138 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import csrf_field, status_badge, file_icon, pagination %}
+
+{% block title %}Panel de administración | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page">
+<div class="container">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Administración</p>
+            <h1 class="page-title">Panel de moderación</h1>
+        </div>
+
+        <a class="btn btn-secondary" href="{{ url_for('admin.logs') }}">Registro de actividad</a>
+    </header>
+
+    <!-- Resumen -->
+    <section class="stat-grid" aria-label="Resumen">
+        <div class="stat"><span class="stat-value">{{ stats.pendientes }}</span><span class="stat-label">Pendientes</span></div>
+        <div class="stat"><span class="stat-value">{{ stats.aprobados }}</span><span class="stat-label">Aprobados</span></div>
+        <div class="stat"><span class="stat-value">{{ stats.rechazados }}</span><span class="stat-label">Rechazados</span></div>
+        <div class="stat"><span class="stat-value">{{ stats.usuarios }}</span><span class="stat-label">Usuarios</span></div>
+        <div class="stat"><span class="stat-value">{{ stats.descargas }}</span><span class="stat-label">Descargas</span></div>
+    </section>
+
+    <!-- Filtros por estado -->
+    <nav class="tabs" aria-label="Filtrar por estado">
+        {% for key, label in [('pendiente', 'Pendientes'), ('aprobado', 'Aprobados'), ('rechazado', 'Rechazados'), ('todos', 'Todos')] %}
+            <a class="tab{% if estado == key %} active{% endif %}"
+               href="{{ url_for('admin.dashboard', estado=key, q=q) }}"
+               {% if estado == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <form class="toolbar toolbar--compact" method="get" action="{{ url_for('admin.dashboard') }}" role="search">
+        <input type="hidden" name="estado" value="{{ estado }}">
+        <div class="field field--grow">
+            <label for="q" class="sr-only">Buscar</label>
+            <input class="input" id="q" name="q" type="search" value="{{ q }}"
+                   placeholder="Buscar por título, descripción o archivo" maxlength="100">
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+        </div>
+    </form>
+
+    {% if pg.items %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Recurso</th>
+                        <th scope="col">Autor</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Subido</th>
+                        <th scope="col">Tamaño</th>
+                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in pg.items %}
+                        <tr>
+                            <td>
+                                <div class="cell-title">
+                                    {{ file_icon(r) }}
+                                    <div>
+                                        <strong>{{ r.title }}</strong>
+                                        <span class="cell-sub">{{ r.category }} · {{ r.original_name or r.filename }}</span>
+                                        {% if r.description %}
+                                            <span class="cell-sub">{{ r.description|truncate(110) }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ r.uploader.username if r.uploader else 'Anónimo' }}</td>
+                            <td>{{ status_badge(r) }}</td>
+                            <td>{{ r.created_at|fecha(true) }}</td>
+                            <td>{{ r.file_size|tamano }}</td>
+                            <td>
+                                <div class="cell-actions">
+
+                                    <a class="btn btn-ghost btn-sm"
+                                       href="{{ url_for('main.descargar', resource_id=r.id) }}">Ver archivo</a>
+
+                                    {% if r.status != 'aprobado' %}
+                                        <form class="inline-form" method="post"
+                                              action="{{ url_for('admin.aprobar', resource_id=r.id) }}">
+                                            {{ csrf_field() }}
+                                            <input type="hidden" name="estado" value="{{ estado }}">
+                                            <button class="btn btn-primary btn-sm" type="submit">Aprobar</button>
+                                        </form>
+                                    {% endif %}
+
+                                    {% if r.status != 'rechazado' %}
+                                        <form class="inline-form" method="post"
+                                              action="{{ url_for('admin.rechazar', resource_id=r.id) }}">
+                                            {{ csrf_field() }}
+                                            <input type="hidden" name="estado" value="{{ estado }}">
+                                            <button class="btn btn-secondary btn-sm" type="submit">Rechazar</button>
+                                        </form>
+                                    {% endif %}
+
+                                    <form class="inline-form" method="post"
+                                          action="{{ url_for('admin.eliminar', resource_id=r.id) }}"
+                                          data-confirm="¿Eliminar «{{ r.title }}» de forma definitiva? Se borrará también el archivo.">
+                                        {{ csrf_field() }}
+                                        <input type="hidden" name="estado" value="{{ estado }}">
+                                        <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {{ pagination(pg, 'admin.dashboard', estado=estado, q=q) }}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>No hay recursos en esta vista</h2>
+            <p>
+                {% if estado == 'pendiente' %}No hay recursos esperando revisión. ¡Todo al día!{% else %}Prueba con otro filtro o búsqueda.{% endif %}
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+</main>
+{% endblock %}

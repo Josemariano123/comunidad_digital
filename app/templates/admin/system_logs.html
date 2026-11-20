@@ -1,0 +1,59 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import pagination %}
+
+{% block title %}Registro de actividad | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page">
+<div class="container">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Administración</p>
+            <h1 class="page-title">Registro de actividad</h1>
+        </div>
+
+        <a class="btn btn-secondary" href="{{ url_for('admin.dashboard') }}">Volver al panel</a>
+    </header>
+
+    {% if pg.items %}
+
+        <div class="table-wrap">
+            <table class="data-table data-table--compact">
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha (UTC)</th>
+                        <th scope="col">Acción</th>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">IP</th>
+                        <th scope="col">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in pg.items %}
+                        <tr>
+                            <td>{{ log.timestamp|fecha(true) }}</td>
+                            <td><code>{{ log.action }}</code></td>
+                            <td>{{ names.get(log.user_id, '—') if log.user_id else '—' }}</td>
+                            <td>{{ log.ip_address or '—' }}</td>
+                            <td>{{ log.detail or '' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {{ pagination(pg, 'admin.logs') }}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>Sin actividad registrada</h2>
+        </div>
+
+    {% endif %}
+
+</div>
+</main>
+{% endblock %}

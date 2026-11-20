@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import csrf_field, status_badge, file_icon %}
+
+{% block title %}Mis recursos | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page">
+<div class="container">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Tu aporte a la comunidad</p>
+            <h1 class="page-title">Mis recursos</h1>
+        </div>
+
+        <a class="btn btn-primary" href="{{ url_for('upload.subir') }}">Subir otro recurso</a>
+    </header>
+
+    {% if resources %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Recurso</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Tamaño</th>
+                        <th scope="col">Descargas</th>
+                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resources %}
+                        <tr>
+                            <td>
+                                <div class="cell-title">
+                                    {{ file_icon(r) }}
+                                    <strong>{{ r.title }}</strong>
+                                </div>
+                            </td>
+                            <td><span class="chip">{{ r.category }}</span></td>
+                            <td>{{ status_badge(r) }}</td>
+                            <td>{{ r.created_at|fecha }}</td>
+                            <td>{{ r.file_size|tamano }}</td>
+                            <td>{{ r.downloads }}</td>
+                            <td>
+                                <div class="cell-actions">
+                                    <a class="btn btn-secondary btn-sm"
+                                       href="{{ url_for('main.descargar', resource_id=r.id) }}">Descargar</a>
+
+                                    <form class="inline-form" method="post"
+                                          action="{{ url_for('upload.eliminar_mio', resource_id=r.id) }}"
+                                          data-confirm="¿Eliminar «{{ r.title }}»? Esta acción no se puede deshacer.">
+                                        {{ csrf_field() }}
+                                        <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note">Los recursos <strong>pendientes</strong> aparecen en la biblioteca cuando un administrador los aprueba.</p>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>Aún no has subido recursos</h2>
+            <p>Comparte apuntes, guías o código con la comunidad.</p>
+            <a class="btn btn-primary" href="{{ url_for('upload.subir') }}">Subir mi primer recurso</a>
+        </div>
+
+    {% endif %}
+
+</div>
+</main>
+{% endblock %}
