@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Comunidad Digital | Biblioteca{% endblock %}
+
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+
+<main class="page-main">
+
+    <section class="page-card">
+
+        <h1 class="page-title">Biblioteca</h1>
+
+        <p class="page-text">
+            Aquí aparecerán los recursos que la comunidad comparta:
+            documentos, código y archivos. Todavía no hay recursos
+            publicados.
+        </p>
+
+        <a class="btn-explore btn-explore--compact" href="{{ url_for('main.index') }}">
+            Volver al inicio
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}

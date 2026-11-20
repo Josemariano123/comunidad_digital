@@ -1,0 +1,43 @@
+{# ==========================================================
+   COMUNIDAD DIGITAL - macros reutilizables
+   ========================================================== #}
+
+{% macro csrf_field() %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% endmacro %}
+
+
+{% macro status_badge(resource) %}
+    <span class="badge badge-{{ resource.status }}">{{ resource.status_label }}</span>
+{% endmacro %}
+
+
+{% macro file_icon(resource) %}
+    <span class="file-icon file-{{ resource.extension }}" aria-hidden="true">{{ (resource.extension or 'file')|upper }}</span>
+{% endmacro %}
+
+
+{# Paginacion: pagination(pg, 'endpoint', filtro1=valor, ...) #}
+{% macro pagination(pg, endpoint) %}
+    {% if pg.pages and pg.pages > 1 %}
+        <nav class="pagination" aria-label="Paginación">
+
+            {% if pg.has_prev %}
+                <a class="page-link" rel="prev"
+                   href="{{ url_for(endpoint, pagina=pg.prev_num, **kwargs) }}">‹ Anterior</a>
+            {% else %}
+                <span class="page-link is-disabled" aria-disabled="true">‹ Anterior</span>
+            {% endif %}
+
+            <span class="page-status">Página {{ pg.page }} de {{ pg.pages }}</span>
+
+            {% if pg.has_next %}
+                <a class="page-link" rel="next"
+                   href="{{ url_for(endpoint, pagina=pg.next_num, **kwargs) }}">Siguiente ›</a>
+            {% else %}
+                <span class="page-link is-disabled" aria-disabled="true">Siguiente ›</span>
+            {% endif %}
+
+        </nav>
+    {% endif %}
+{% endmacro %}

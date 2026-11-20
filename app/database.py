@@ -1,0 +1,108 @@
+# ==========================================================
+# COMUNIDAD DIGITAL
+# ARCHIVO: app/database.py
+# INICIALIZACION DE LA BASE DE DATOS CON SQLAlchemy
+#
+# - Crea las tablas que falten.
+# - Actualiza (sin perder datos) la base SQLite que ya tenias:
+#   agrega las columnas nuevas de "recursos" y "audit_logs".
+# - Crea el administrador inicial si defines ADMIN_USERNAME y
+#   ADMIN_PASSWORD en el archivo .env.
+# ==========================================================
+
+import re
+import sqlite3
+
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
+from app.extensions import db
+
+
+# Columnas agregadas despues de la primera version del proyecto.
+# Los recursos que ya existian quedan como "aprobado" para no desaparecer.
+LEGACY_COLUMNS = {
+    "recursos": [
+        ("original_name", "VARCHAR(255)"),
+        ("file_size", "INTEGER NOT NULL DEFAULT 0"),
+        ("status", "VARCHAR(20) NOT NULL DEFAULT 'aprobado'"),
+        ("downloads", "INTEGER NOT NULL DEFAULT 0"),
+        ("reviewed_at", "DATETIME")
+    ],
+    "audit_logs": [
+        ("detail", "TEXT")
+    ]
+}
+
+
+@event.listens_for(Engine, "connect")
+def _sqlite_pragmas(dbapi_connection, connection_record):
+    """Activa las llaves foraneas en SQLite (vienen desactivadas por defecto)."""
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
+def ensure_schema():
+    """Agrega columnas faltantes en bases SQLite creadas por versiones anteriores."""
+
+    if db.engine.dialect.name != "sqlite":
+        return
+
+    for table, columns in LEGACY_COLUMNS.items():
+
+        rows = db.session.execute(db.text(f"PRAGMA table_info({table})")).fetchall()
+        existing = {row[1] for row in rows}
+
+        for name, ddl in columns:
+            if name not in existing:
+                db.session.execute(
+                    db.text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+                )
+
+    db.session.commit()
+
+
+def seed_admin(app):
+    """Crea el administrador inicial a partir del archivo .env (solo si no existe)."""
+
+    from app.models import ROLE_ADMIN, User
+
+    username = (app.config.get("ADMIN_USERNAME") or "").strip().lower()
+    password = app.config.get("ADMIN_PASSWORD") or ""
+
+    if not username or not password:
+        return
+
+    if not re.fullmatch(r"[a-z0-9_.-]{3,30}", username):
+        app.logger.warning("ADMIN_USERNAME no es valido; no se creo el administrador.")
+        return
+
+    if len(password) < 8:
+        app.logger.warning("ADMIN_PASSWORD debe tener al menos 8 caracteres; no se creo el administrador.")
+        return
+
+    if User.query.filter_by(username=username).first():
+        return
+
+    admin = User(username=username, role=ROLE_ADMIN)
+    admin.set_password(password)
+
+    db.session.add(admin)
+    db.session.commit()
+
+    app.logger.info("Administrador inicial '%s' creado.", username)
+
+
+def init_app(app):
+    """Crea tablas, actualiza el esquema y siembra el administrador."""
+
+    # Importar los modelos los registra en SQLAlchemy.
+    # (Se importa con alias para no pisar el parametro "app".)
+    import app.models as _models  # noqa: F401
+
+    with app.app_context():
+        db.create_all()
+        ensure_schema()
+        seed_admin(app)

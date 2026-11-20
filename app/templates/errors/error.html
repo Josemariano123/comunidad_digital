@@ -1,0 +1,15 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ title }} | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page app-page--center">
+    <section class="panel auth-card text-center">
+        <p class="error-code">{{ code }}</p>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-text">{{ message }}</p>
+        <a class="btn btn-primary" href="{{ url_for('main.index') }}">Volver al inicio</a>
+    </section>
+</main>
+{% endblock %}

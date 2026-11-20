@@ -1,0 +1,440 @@
+/* ==========================================================
+   COMUNIDAD DIGITAL
+   ARCHIVO: app/static/css/main.css
+   Las fuentes (Cinzel y Montserrat) se cargan desde base.html
+   ========================================================== */
+
+:root {
+    --navy-950: #03060d;
+    --navy-900: #071126;
+    --navy-800: #0c1c3d;
+    --navy-700: #14284f;
+
+    --gold-200: #f7e6b3;
+    --gold-300: #f0d28c;
+    --gold-400: #e0b95a;
+    --gold-500: #d4af37;
+    --gold-700: #8c6a1d;
+
+    --ink: #e9eefb;
+    --ink-soft: #b4bfd6;
+
+    --nav-height: 70px;
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-body: 'Montserrat', system-ui, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--navy-950);
+}
+
+body {
+    min-height: 100%;
+    background-color: var(--navy-950);
+    color: var(--ink);
+    font-family: var(--font-body);
+}
+
+/* La pantalla de inicio ocupa todo el alto y no se desplaza. */
+body.is-home {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--gold-300);
+    outline-offset: 3px;
+}
+
+/* ==========================================================
+   BARRA DE NAVEGACIÓN
+   ========================================================== */
+
+.navbar {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--nav-height);
+    padding: 0 3rem;
+    background: linear-gradient(180deg, rgba(8, 16, 36, 0.98), rgba(5, 10, 24, 0.96));
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--gold-400);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+}
+
+.nav-link {
+    position: relative;
+    padding: 0.4rem 0;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+    transition: color 0.25s ease;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--gold-300);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    transform: scaleX(1);
+}
+
+.menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    background: rgba(20, 40, 79, 0.6);
+    color: var(--gold-300);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* ==========================================================
+   ESCENARIO 3D
+   ========================================================== */
+
+.home-page,
+.library-hero {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - var(--nav-height));
+    height: calc(100dvh - var(--nav-height));
+    overflow: hidden;
+}
+
+#canvas-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+#canvas-container canvas {
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+}
+
+.webgl-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2rem 2rem 5rem;
+    text-align: center;
+    color: var(--gold-300);
+}
+
+.webgl-error pre {
+    max-width: min(900px, 100%);
+    max-height: 40vh;
+    overflow: auto;
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    color: var(--ink-soft);
+    background: rgba(5, 10, 24, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 8px;
+}
+
+/* Oscurece los bordes: da profundidad y enmarca la escena. */
+.hero-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(3, 6, 13, 0.7) 100%),
+        linear-gradient(180deg, transparent 80%, rgba(3, 6, 13, 0.85) 100%);
+}
+
+/* ==========================================================
+   BARRA INFERIOR: CONTROLES + BOTÓN PRINCIPAL
+   ========================================================== */
+
+.hero-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 64px;
+    padding: 0 2rem;
+    background: linear-gradient(180deg, rgba(10, 20, 44, 0.78), rgba(5, 10, 24, 0.94));
+    border-top: 1px solid rgba(212, 175, 55, 0.4);
+    backdrop-filter: blur(8px);
+}
+
+.book-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+}
+
+.ctrl {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    background: rgba(20, 32, 57, 0.85);
+    color: var(--gold-300);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ctrl:hover {
+    background: rgba(36, 56, 98, 0.95);
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+}
+
+.ctrl:active {
+    transform: scale(0.94);
+}
+
+.ctrl .icon-play {
+    display: none;
+}
+
+.ctrl[aria-pressed="true"] .icon-pause {
+    display: none;
+}
+
+.ctrl[aria-pressed="true"] .icon-play {
+    display: block;
+}
+
+.book-status {
+    margin-left: 0.5rem;
+    min-width: 9.5ch;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-300);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Botón principal: píldora azul marino con borde dorado. */
+.btn-explore {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -26px;
+    padding: 0.95rem 3.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-200);
+    text-decoration: none;
+    border-radius: 999px;
+    border: 2px solid var(--gold-500);
+    background: linear-gradient(180deg, #0e2148 0%, #071126 100%);
+    box-shadow:
+        0 0 0 4px rgba(7, 17, 38, 0.85),
+        0 0 0 5px rgba(212, 175, 55, 0.45),
+        0 10px 30px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(212, 175, 55, 0.28),
+        inset 0 1px 0 rgba(247, 230, 179, 0.25);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+
+.btn-explore:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow:
+        0 0 0 4px rgba(7, 17, 38, 0.85),
+        0 0 0 5px rgba(240, 210, 140, 0.8),
+        0 14px 36px rgba(0, 0, 0, 0.75),
+        0 0 44px rgba(212, 175, 55, 0.55),
+        inset 0 1px 0 rgba(247, 230, 179, 0.4);
+}
+
+.btn-explore:active {
+    transform: translateY(-1px);
+}
+
+.btn-explore--compact {
+    margin-top: 0;
+    padding: 0.8rem 2.4rem;
+    font-size: 1rem;
+}
+
+/* ==========================================================
+   PÁGINAS INTERNAS (Biblioteca)
+   ========================================================== */
+
+.page-main {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--nav-height));
+    padding: 3rem 1.5rem;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(36, 56, 98, 0.5), transparent 60%),
+        var(--navy-900);
+}
+
+.page-card {
+    width: min(560px, 100%);
+    padding: 2.5rem 2.25rem;
+    text-align: center;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 18px;
+    background: rgba(8, 16, 36, 0.85);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.page-title {
+    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--gold-300);
+}
+
+.page-text {
+    margin: 0 auto 1.75rem;
+    max-width: 44ch;
+    line-height: 1.7;
+    color: var(--ink-soft);
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 0 1.25rem;
+    }
+
+    .logo {
+        font-size: 1.15rem;
+    }
+
+    .menu-toggle {
+        display: inline-grid;
+        place-items: center;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: var(--nav-height);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 0.5rem 1.25rem 1rem;
+        background: rgba(5, 10, 24, 0.98);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        display: none;
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-link {
+        padding: 0.9rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-link::after {
+        display: none;
+    }
+
+    .hero-dock {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        height: 84px;
+        padding: 0 1rem;
+    }
+
+    .btn-explore {
+        grid-row: 1;
+        margin-top: -34px;
+        padding: 0.85rem 2.4rem;
+        font-size: 1.05rem;
+    }
+
+    .book-controls {
+        grid-row: 2;
+        justify-self: center;
+        margin-top: 0.35rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+    }
+}

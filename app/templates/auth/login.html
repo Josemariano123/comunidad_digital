@@ -1,0 +1,50 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import csrf_field %}
+
+{% block title %}Ingresar | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page app-page--center">
+
+    <section class="panel auth-card">
+
+        <p class="eyebrow">Bienvenido de nuevo</p>
+        <h1 class="page-title">Iniciar sesión</h1>
+
+        <form method="post" action="{{ url_for('auth.login') }}" class="form" autocomplete="on">
+
+            {{ csrf_field() }}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="field">
+                <label for="username">Usuario</label>
+                <input class="input" id="username" name="username" type="text"
+                       value="{{ username }}" autocomplete="username"
+                       autocapitalize="none" spellcheck="false" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="password">Contraseña</label>
+                <input class="input" id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </div>
+
+            <label class="check">
+                <input type="checkbox" name="remember">
+                <span>Mantener la sesión iniciada</span>
+            </label>
+
+            <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+
+        </form>
+
+        <p class="form-footer">
+            ¿Aún no tienes cuenta?
+            <a href="{{ url_for('auth.register') }}">Crear cuenta</a>
+        </p>
+
+    </section>
+
+</main>
+{% endblock %}
