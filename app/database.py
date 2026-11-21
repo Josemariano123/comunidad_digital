@@ -106,3 +106,9 @@ def init_app(app):
         db.create_all()
         ensure_schema()
         seed_admin(app)
+
+        # Cierra las conexiones usadas al arrancar. Con gunicorn (preload_app)
+        # el proceso principal se "clona" en varios procesos de trabajo, y una
+        # conexion SQLite abierta NO debe compartirse entre procesos: cada uno
+        # abre las suyas la primera vez que las necesita.
+        db.engine.dispose()
