@@ -3,6 +3,7 @@
 # ARCHIVO: app/security.py
 # UTILIDADES DE SEGURIDAD
 #   - admin_required: solo administradores
+#   - collaborator_required: solo quien puede subir recursos
 #   - is_safe_redirect_url: evita "open redirect" en ?next=
 #   - LoginThrottle: bloqueo temporal tras intentos fallidos
 #   - Cabeceras de seguridad HTTP
@@ -13,7 +14,7 @@ import time
 from functools import wraps
 from urllib.parse import urljoin, urlparse
 
-from flask import abort, request
+from flask import abort, jsonify, render_template, request
 from flask_login import current_user, login_required
 
 
@@ -25,6 +26,33 @@ def admin_required(view):
     def wrapped(*args, **kwargs):
         if not current_user.is_admin:
             abort(403)
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def forbidden_response(message):
+    """Respuesta 403 amigable (JSON para /api/, pagina para el navegador)."""
+
+    if request.path.startswith("/api/"):
+        return jsonify({"error": message}), 403
+
+    return render_template(
+        "errors/error.html", code=403, title="Acceso denegado", message=message
+    ), 403
+
+
+def collaborator_required(view):
+    """Solo colaboradores y administradores; el Visitante recibe 'Acceso denegado'."""
+
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not current_user.can_upload:
+            return forbidden_response(
+                "Tu cuenta es de tipo Visitante: puede consultar y descargar recursos, "
+                "pero no subirlos. Pide a un administrador que la cambie a Colaborador."
+            )
         return view(*args, **kwargs)
 
     return wrapped

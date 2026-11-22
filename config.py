@@ -48,6 +48,12 @@ else:
 
 UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER") or UPLOAD_FOLDER
 
+# Carpeta de respaldos de la base de datos (solo la ve el administrador).
+BACKUP_FOLDER = os.environ.get("BACKUP_FOLDER") or (
+    os.path.join(_data_dir, "backups") if _data_dir
+    else os.path.join(BASE_DIR, "storage", "backups")
+)
+
 
 def _database_uri():
     url = os.environ.get("DATABASE_URL")
@@ -104,9 +110,30 @@ class Config:
     MAX_CONTENT_LENGTH = MAX_UPLOAD_MB * 1024 * 1024
 
     ALLOWED_EXTENSIONS = {
-        "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx",
-        "txt", "md", "csv", "zip", "png", "jpg", "jpeg", "py"
+        # Documentos y presentaciones
+        "pdf", "doc", "docx", "odt", "ppt", "pptx", "odp",
+        "xls", "xlsx", "ods", "csv", "txt", "md",
+        # Comprimidos e imagenes
+        "zip", "png", "jpg", "jpeg",
+        # Codigo fuente (se descargan siempre como adjunto, nunca se ejecutan)
+        "py", "c", "cpp", "h", "java", "js", "ts", "cs", "go", "rs",
+        "sql", "json", "yml", "yaml", "sh"
     }
+
+    # Los archivos se guardan por bloques de este tamano (control de memoria).
+    CHUNK_SIZE = 64 * 1024
+
+    # Semaforo: maximo de subidas procesandose al mismo tiempo en un proceso.
+    UPLOAD_CONCURRENCY = _env_int("UPLOAD_CONCURRENCY", 3)
+    UPLOAD_WAIT_SECONDS = 5
+
+    # Auditoria en un hilo aparte (productor / consumidor con una cola).
+    AUDIT_ASYNC = True
+    AUDIT_QUEUE_SIZE = 1000
+
+    # Respaldos de la base de datos
+    BACKUP_FOLDER = BACKUP_FOLDER
+    BACKUPS_TO_KEEP = 10
 
     # ---- Biblioteca ----
     CATEGORIES = [
@@ -114,6 +141,7 @@ class Config:
         "Proyectos", "Tesis", "Presentaciones", "Otros"
     ]
     PER_PAGE = 12
+    MAX_TAGS = 5
 
     # ---- Cuenta de administrador inicial ----
     ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
@@ -135,6 +163,7 @@ class TestingConfig(Config):
     TESTING = True
     DEBUG = False
     LOGIN_MAX_ATTEMPTS = 3
+    AUDIT_ASYNC = False       # en pruebas la auditoria se escribe al instante
 
 
 class ProductionConfig(Config):

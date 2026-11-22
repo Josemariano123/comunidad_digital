@@ -4,8 +4,6 @@
 # REGISTRO, INICIO Y CIERRE DE SESION (Flask-Login + SQLAlchemy)
 # ==========================================================
 
-import re
-
 from flask import (
     Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 )
@@ -17,10 +15,9 @@ from app.extensions import db
 from app.models.user import ROLE_COLLABORATOR, User
 from app.security import is_safe_redirect_url, login_throttle
 from app.services.audit import log_action
+from app.services.user_service import build_user, clean_form, validate_new_user
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
-
-USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,30}")
 
 # Hash de relleno: se compara aunque el usuario no exista para que
 # responder "usuario inexistente" no sea mas rapido que "clave incorrecta".
@@ -31,6 +28,14 @@ def _login_page(status=200, **context):
     context.setdefault("next_url", "")
     context.setdefault("username", "")
     return render_template("auth/login.html", **context), status
+
+
+def _register_page(status=200, **context):
+    context.setdefault("username", "")
+    context.setdefault("name", "")
+    context.setdefault("email", "")
+    context.setdefault("rol", "visitante")
+    return render_template("auth/register.html", **context), status
 
 
 # ----------------------------------------------------------
@@ -76,6 +81,12 @@ def login():
         flash("Usuario o contraseña incorrectos.", "error")
         return _login_page(401, next_url=next_url, username=username)
 
+    # Contrasena correcta pero cuenta dada de baja por un administrador.
+    if not user.is_active:
+        log_action("login_inactive", user.id)
+        flash("Tu cuenta está desactivada. Contacta a un administrador.", "error")
+        return _login_page(403, next_url=next_url, username=username)
+
     login_throttle.reset(ip, username)
     login_user(user, remember=remember)
     session.permanent = True
@@ -87,7 +98,7 @@ def login():
 
 
 # ----------------------------------------------------------
-# REGISTRO
+# REGISTRO (RF01: Visitante o Colaborador)
 # ----------------------------------------------------------
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -97,54 +108,46 @@ def register():
         return redirect(url_for("main.biblioteca"))
 
     if request.method == "GET":
-        return render_template("auth/register.html", username="")
+        return _register_page()
 
-    username = (request.form.get("username") or "").strip().lower()
-    password = request.form.get("password") or ""
-    confirm = request.form.get("confirm") or ""
+    # El rol lo decide el servidor: solo se aceptan "visitante" y "colaborador".
+    # Cualquier otro valor (por ejemplo "admin") se convierte en Visitante.
+    data = clean_form(request.form, allow_admin=False)
+    errors = validate_new_user(data)
 
-    errors = []
-
-    if not USERNAME_PATTERN.fullmatch(username):
-        errors.append("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.")
-
-    if len(password) < 8:
-        errors.append("La contraseña debe tener al menos 8 caracteres.")
-    elif len(password) > 128:
-        errors.append("La contraseña es demasiado larga (máximo 128 caracteres).")
-    elif password.lower() == username:
-        errors.append("La contraseña no puede ser igual al usuario.")
-
-    if password != confirm:
-        errors.append("Las contraseñas no coinciden.")
-
-    if not errors and User.get_by_username(username):
-        errors.append("Ese nombre de usuario ya está registrado.")
+    context = {
+        "username": data["username"],
+        "name": data["name"],
+        "email": data["email"],
+        "rol": data["role"]
+    }
 
     if errors:
         for message in errors:
             flash(message, "error")
-        return render_template("auth/register.html", username=username), 400
+        return _register_page(400, **context)
 
-    # El rol SIEMPRE lo fija el servidor: nadie se hace admin desde el formulario.
-    user = User(username=username, role=ROLE_COLLABORATOR)
-    user.set_password(password)
+    user = build_user(data)
 
     try:
         db.session.add(user)
         db.session.commit()
     except IntegrityError:
-        # Otra persona registro el mismo nombre en el mismo instante.
+        # Otra persona registro el mismo usuario o correo en el mismo instante.
         db.session.rollback()
-        flash("Ese nombre de usuario ya está registrado.", "error")
-        return render_template("auth/register.html", username=username), 409
+        flash("Ese usuario o correo electrónico ya está registrado.", "error")
+        return _register_page(409, **context)
 
     login_user(user)
     session.permanent = True
 
-    log_action("register", user.id)
+    log_action("register", user.id, f"rol={user.role}")
 
-    flash("¡Cuenta creada! Bienvenido a Comunidad Digital.", "success")
+    if user.role == ROLE_COLLABORATOR:
+        flash("¡Cuenta creada! Como colaborador puedes subir recursos para revisión.", "success")
+    else:
+        flash("¡Cuenta creada! Como visitante puedes consultar y descargar recursos.", "success")
+
     return redirect(url_for("main.biblioteca"))
 
 

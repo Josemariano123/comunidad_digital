@@ -14,7 +14,7 @@ class AuditLog(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     action = db.Column(db.String(100), nullable=False)
-    user_id = db.Column(db.Integer)
+    user_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"))
     timestamp = db.Column(db.DateTime, default=utcnow)
     ip_address = db.Column(db.String(64))
     detail = db.Column(db.Text)

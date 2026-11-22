@@ -12,10 +12,17 @@ from app.models.resource import (
     STATUS_REJECTED,
     Resource
 )
-from app.models.user import ROLE_ADMIN, ROLE_COLLABORATOR, ROLE_VISITOR, User
+from app.models.user import (
+    ROLE_ADMIN,
+    ROLE_COLLABORATOR,
+    ROLE_LABELS,
+    ROLE_VISITOR,
+    ROLES,
+    User
+)
 
 __all__ = [
     "AuditLog", "Resource", "User",
-    "ROLE_ADMIN", "ROLE_COLLABORATOR", "ROLE_VISITOR",
+    "ROLE_ADMIN", "ROLE_COLLABORATOR", "ROLE_VISITOR", "ROLES", "ROLE_LABELS",
     "STATUS_APPROVED", "STATUS_LABELS", "STATUS_PENDING", "STATUS_REJECTED"
 ]

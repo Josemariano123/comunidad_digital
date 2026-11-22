@@ -22,12 +22,20 @@ from app.extensions import db
 # Columnas agregadas despues de la primera version del proyecto.
 # Los recursos que ya existian quedan como "aprobado" para no desaparecer.
 LEGACY_COLUMNS = {
+    "usuarios": [
+        ("name", "VARCHAR(80)"),
+        ("email", "VARCHAR(120)"),
+        ("active", "INTEGER NOT NULL DEFAULT 1")
+    ],
     "recursos": [
         ("original_name", "VARCHAR(255)"),
         ("file_size", "INTEGER NOT NULL DEFAULT 0"),
         ("status", "VARCHAR(20) NOT NULL DEFAULT 'aprobado'"),
         ("downloads", "INTEGER NOT NULL DEFAULT 0"),
-        ("reviewed_at", "DATETIME")
+        ("reviewed_at", "DATETIME"),
+        ("tags", "VARCHAR(200)"),
+        ("sha256", "VARCHAR(64)"),
+        ("updated_at", "DATETIME")
     ],
     "audit_logs": [
         ("detail", "TEXT")
@@ -61,6 +69,12 @@ def ensure_schema():
                     db.text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
                 )
 
+    # SQLite no permite agregar una columna UNIQUE con ALTER TABLE:
+    # el mismo efecto se logra con un indice unico (varios NULL estan permitidos).
+    db.session.execute(
+        db.text("CREATE UNIQUE INDEX IF NOT EXISTS ix_usuarios_email ON usuarios (email)")
+    )
+
     db.session.commit()
 
 
@@ -86,7 +100,7 @@ def seed_admin(app):
     if User.query.filter_by(username=username).first():
         return
 
-    admin = User(username=username, role=ROLE_ADMIN)
+    admin = User(username=username, role=ROLE_ADMIN, name="Administrador", active=1)
     admin.set_password(password)
 
     db.session.add(admin)
