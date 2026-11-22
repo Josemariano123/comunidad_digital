@@ -4,15 +4,18 @@
 # PAGINA DE INICIO, CATALOGO DE LA BIBLIOTECA Y DESCARGAS
 # ==========================================================
 
+import re
+
 from flask import (
     Blueprint, abort, current_app, render_template, request, send_from_directory
 )
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models.resource import Resource
+from app.models.resource import TAG_PATTERN, Resource
 from app.services.audit import log_action
 from app.services.file_manager import file_exists
+from app.services.sync_service import write_guard
 
 # El nombre "bp" se mantiene porque lo usan las plantillas (main.index, main.biblioteca).
 bp = Blueprint("main", __name__)
@@ -46,11 +49,15 @@ def biblioteca():
 
     q = request.args.get("q", "").strip()[:100]
     categoria = request.args.get("categoria", "").strip()
+    etiqueta = request.args.get("etiqueta", "").strip().lower()[:24]
     orden = request.args.get("orden", "recientes")
     pagina = max(request.args.get("pagina", 1, type=int) or 1, 1)
 
     if categoria not in current_app.config["CATEGORIES"]:
         categoria = ""
+
+    if not TAG_PATTERN.fullmatch(etiqueta):
+        etiqueta = ""
 
     if orden not in Resource.SORT_OPTIONS:
         orden = "recientes"
@@ -60,7 +67,8 @@ def biblioteca():
         category=categoria,
         sort=orden,
         page=pagina,
-        per_page=current_app.config["PER_PAGE"]
+        per_page=current_app.config["PER_PAGE"],
+        tag=etiqueta
     )
 
     return render_template(
@@ -68,8 +76,10 @@ def biblioteca():
         pg=pg,
         q=q,
         categoria=categoria,
+        etiqueta=etiqueta,
         orden=orden,
-        sort_options=Resource.SORT_OPTIONS
+        sort_options=Resource.SORT_OPTIONS,
+        tag_cloud=Resource.tag_cloud()
     )
 
 
@@ -98,11 +108,14 @@ def descargar(resource_id):
         abort(404)
 
     if resource.is_approved:
-        db.session.execute(
-            db.text("UPDATE recursos SET downloads = downloads + 1 WHERE id = :id"),
-            {"id": resource.id}
-        )
-        db.session.commit()
+        # Seccion critica: mutex del proceso + UPDATE atomico de la base
+        # (dos capas contra la condicion de carrera en el contador).
+        with write_guard():
+            db.session.execute(
+                db.text("UPDATE recursos SET downloads = downloads + 1 WHERE id = :id"),
+                {"id": resource.id}
+            )
+            db.session.commit()
 
     log_action("resource_download", detail=f"id={resource.id}")
 
