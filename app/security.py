@@ -43,14 +43,14 @@ def forbidden_response(message):
 
 
 def collaborator_required(view):
-    """Solo colaboradores y administradores; el Visitante recibe 'Acceso denegado'."""
+    """Solo colaboradores y administradores; el Usuario recibe 'Acceso denegado'."""
 
     @wraps(view)
     @login_required
     def wrapped(*args, **kwargs):
         if not current_user.can_upload:
             return forbidden_response(
-                "Tu cuenta es de tipo Visitante: puede consultar y descargar recursos, "
+                "Tu cuenta es de tipo Usuario: puede consultar y descargar recursos, "
                 "pero no subirlos. Pide a un administrador que la cambie a Colaborador."
             )
         return view(*args, **kwargs)

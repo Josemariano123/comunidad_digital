@@ -12,8 +12,31 @@
 {% endmacro %}
 
 
+{% macro role_badge(user) %}
+    <span class="badge badge-rol-{{ user.role }}">{{ user.role_label }}</span>
+{% endmacro %}
+
+
 {% macro file_icon(resource) %}
     <span class="file-icon file-{{ resource.extension }}" aria-hidden="true">{{ (resource.extension or 'file')|upper }}</span>
+{% endmacro %}
+
+
+{# Etiquetas de un recurso. Con linked=True cada una filtra la biblioteca. #}
+{% macro tag_chips(resource, linked=False) %}
+    {% if resource.tag_list %}
+        <ul class="tag-list">
+            {% for tag in resource.tag_list %}
+                <li>
+                    {% if linked %}
+                        <a class="tag" href="{{ url_for('main.biblioteca', etiqueta=tag) }}">#{{ tag }}</a>
+                    {% else %}
+                        <span class="tag">#{{ tag }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 {% endmacro %}
 
 

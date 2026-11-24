@@ -51,10 +51,12 @@
 
             {% if current_user.is_authenticated %}
 
-                <a class="nav-link{% if request.endpoint in ('upload.subir', 'upload.mis_recursos') %} active{% endif %}"
-                   href="{{ url_for('upload.subir') }}">
-                    Subir recurso
-                </a>
+                {% if current_user.can_upload %}
+                    <a class="nav-link{% if request.endpoint in ('upload.subir', 'upload.mis_recursos', 'upload.editar_mio') %} active{% endif %}"
+                       href="{{ url_for('upload.subir') }}">
+                        Subir recurso
+                    </a>
+                {% endif %}
 
                 {% if current_user.is_admin %}
                     <a class="nav-link{% if request.blueprint == 'admin' %} active{% endif %}"
@@ -64,8 +66,9 @@
                 {% endif %}
 
                 <a class="nav-user" href="{{ url_for('upload.mis_recursos') }}"
-                   title="Mis recursos">
-                    {{ current_user.username }}
+                   title="{{ current_user.role_label }} · Mis recursos">
+                    {{ current_user.display_name }}
+                    <span class="nav-role">{{ current_user.role_label }}</span>
                 </a>
 
                 <form class="nav-logout" method="post" action="{{ url_for('auth.logout') }}">

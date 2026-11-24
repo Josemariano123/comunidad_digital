@@ -98,7 +98,7 @@ def login():
 
 
 # ----------------------------------------------------------
-# REGISTRO (RF01: Visitante o Colaborador)
+# REGISTRO (RF01: Usuario o Colaborador)
 # ----------------------------------------------------------
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -110,8 +110,8 @@ def register():
     if request.method == "GET":
         return _register_page()
 
-    # El rol lo decide el servidor: solo se aceptan "visitante" y "colaborador".
-    # Cualquier otro valor (por ejemplo "admin") se convierte en Visitante.
+    # El rol lo decide el servidor: solo se aceptan "visitante" (Usuario) y "colaborador".
+    # Cualquier otro valor (por ejemplo "admin") se convierte en Usuario.
     data = clean_form(request.form, allow_admin=False)
     errors = validate_new_user(data)
 
@@ -146,7 +146,7 @@ def register():
     if user.role == ROLE_COLLABORATOR:
         flash("¡Cuenta creada! Como colaborador puedes subir recursos para revisión.", "success")
     else:
-        flash("¡Cuenta creada! Como visitante puedes consultar y descargar recursos.", "success")
+        flash("¡Cuenta creada! Como usuario puedes consultar y descargar recursos.", "success")
 
     return redirect(url_for("main.biblioteca"))
 

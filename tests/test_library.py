@@ -65,7 +65,8 @@ class UploadTests(AppTestCase):
 
         files = self.stored_files()
         self.assertEqual(len(files), 1)
-        self.assertRegex(files[0], r"^[0-9a-f]{32}\.pdf$")
+        # Jerarquia tipo/anio/mes/nombre-aleatorio
+        self.assertRegex(files[0], r"^pdfs/\d{4}/\d{2}/[0-9a-f]{32}\.pdf$")
 
         with self.app.app_context():
             resource = Resource.query.filter_by(title="Traversal").first()

@@ -4,7 +4,7 @@
 # MODELO DE USUARIOS (compatible con la tabla "usuarios" existente)
 #
 # Roles:
-#   visitante   -> consulta, busca y descarga
+#   usuario     -> consulta, busca y descarga   (valor interno: "visitante")
 #   colaborador -> ademas sube y edita sus propios recursos
 #   admin       -> modera, gestiona usuarios y supervisa el sistema
 # ==========================================================
@@ -24,7 +24,7 @@ ROLES = (ROLE_VISITOR, ROLE_COLLABORATOR, ROLE_ADMIN)
 ROLE_LABELS = {
     ROLE_ADMIN: "Administrador",
     ROLE_COLLABORATOR: "Colaborador",
-    ROLE_VISITOR: "Visitante"
+    ROLE_VISITOR: "Usuario"
 }
 
 

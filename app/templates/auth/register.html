@@ -7,7 +7,7 @@
 {% block content %}
 <main class="app-page app-page--center">
 
-    <section class="panel auth-card">
+    <section class="panel auth-card auth-card--wide">
 
         <p class="eyebrow">Únete a la comunidad</p>
         <h1 class="page-title">Crear cuenta</h1>
@@ -16,13 +16,52 @@
 
             {{ csrf_field() }}
 
+            <fieldset class="field choice-field">
+                <legend>Tipo de cuenta</legend>
+
+                <div class="choice-grid">
+
+                    <label class="choice">
+                        <input type="radio" name="rol" value="visitante"
+                               {% if rol != 'colaborador' %}checked{% endif %}>
+                        <span class="choice-body">
+                            <strong>Usuario</strong>
+                            <span>Consulta la biblioteca, busca y descarga recursos.</span>
+                        </span>
+                    </label>
+
+                    <label class="choice">
+                        <input type="radio" name="rol" value="colaborador"
+                               {% if rol == 'colaborador' %}checked{% endif %}>
+                        <span class="choice-body">
+                            <strong>Colaborador</strong>
+                            <span>Además sube y edita sus recursos. Un administrador los revisa antes de publicarlos.</span>
+                        </span>
+                    </label>
+
+                </div>
+            </fieldset>
+
+            <div class="field">
+                <label for="name">Nombre completo</label>
+                <input class="input" id="name" name="name" type="text"
+                       value="{{ name }}" autocomplete="name"
+                       minlength="2" maxlength="80" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="email">Correo electrónico <span class="optional">(opcional)</span></label>
+                <input class="input" id="email" name="email" type="email"
+                       value="{{ email }}" autocomplete="email" maxlength="120">
+            </div>
+
             <div class="field">
                 <label for="username">Usuario</label>
                 <input class="input" id="username" name="username" type="text"
                        value="{{ username }}" autocomplete="username"
                        autocapitalize="none" spellcheck="false"
                        minlength="3" maxlength="30"
-                       pattern="[A-Za-z0-9_.\-]{3,30}" required autofocus>
+                       pattern="[A-Za-z0-9_.\-]{3,30}" required>
                 <p class="field-hint">3 a 30 caracteres: letras, números, punto, guion o guion bajo.</p>
             </div>
 

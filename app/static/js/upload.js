@@ -19,6 +19,9 @@
         return;
     }
 
+    // En la pantalla de edicion el archivo es opcional (si no se elige, se conserva el actual).
+    const fileIsOptional = form.dataset.optionalFile === "true";
+
     const maxBytes = Number(form.dataset.maxMb || 16) * 1024 * 1024;
     const allowed = (form.dataset.allowed || "").split(",").filter(Boolean);
 
@@ -101,6 +104,13 @@
     form.addEventListener("submit", event => {
 
         const file = input.files && input.files[0];
+
+        if (!file && fileIsOptional) {
+            submit.disabled = true;
+            submit.textContent = "Guardando…";
+            return;
+        }
+
         const problem = file ? validate(file) : "Selecciona un archivo para subir.";
 
         if (problem) {
@@ -111,7 +121,7 @@
 
         // Evita enviar dos veces el mismo formulario.
         submit.disabled = true;
-        submit.textContent = "Subiendo…";
+        submit.textContent = fileIsOptional ? "Guardando…" : "Subiendo…";
     });
 
 })();

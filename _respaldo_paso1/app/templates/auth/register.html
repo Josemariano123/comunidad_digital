@@ -1,0 +1,54 @@
+{% extends "layouts/base.html" %}
+{% from "partials/_macros.html" import csrf_field %}
+
+{% block title %}Crear cuenta | Comunidad Digital{% endblock %}
+{% block body_class %}is-page{% endblock %}
+
+{% block content %}
+<main class="app-page app-page--center">
+
+    <section class="panel auth-card">
+
+        <p class="eyebrow">Únete a la comunidad</p>
+        <h1 class="page-title">Crear cuenta</h1>
+
+        <form method="post" action="{{ url_for('auth.register') }}" class="form" autocomplete="on">
+
+            {{ csrf_field() }}
+
+            <div class="field">
+                <label for="username">Usuario</label>
+                <input class="input" id="username" name="username" type="text"
+                       value="{{ username }}" autocomplete="username"
+                       autocapitalize="none" spellcheck="false"
+                       minlength="3" maxlength="30"
+                       pattern="[A-Za-z0-9_.\-]{3,30}" required autofocus>
+                <p class="field-hint">3 a 30 caracteres: letras, números, punto, guion o guion bajo.</p>
+            </div>
+
+            <div class="field">
+                <label for="password">Contraseña</label>
+                <input class="input" id="password" name="password" type="password"
+                       autocomplete="new-password" minlength="8" maxlength="128" required>
+                <p class="field-hint">Mínimo 8 caracteres.</p>
+            </div>
+
+            <div class="field">
+                <label for="confirm">Repetir contraseña</label>
+                <input class="input" id="confirm" name="confirm" type="password"
+                       autocomplete="new-password" minlength="8" maxlength="128" required>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit">Crear cuenta</button>
+
+        </form>
+
+        <p class="form-footer">
+            ¿Ya tienes cuenta?
+            <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+        </p>
+
+    </section>
+
+</main>
+{% endblock %}

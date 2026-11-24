@@ -839,3 +839,585 @@ textarea.input {
         transition: none;
     }
 }
+
+/* ==========================================================
+   AMPLIACION: roles, etiquetas, usuarios y pantalla de sistema
+   (agregar al FINAL de app.css)
+   ========================================================== */
+
+.auth-card--wide {
+    width: min(560px, 100%);
+}
+
+/* ---------- Eleccion de tipo de cuenta ---------- */
+
+.choice-field {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.choice-field legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gold-200);
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+
+.choice-body {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    background: rgba(5, 12, 30, 0.8);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.choice-body strong {
+    color: var(--gold-200);
+}
+
+.choice-body span {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+.choice input:checked + .choice-body {
+    border-color: var(--gold-300);
+    background: rgba(36, 56, 98, 0.55);
+    box-shadow: 0 0 0 3px rgba(240, 210, 140, 0.18);
+}
+
+.choice input:focus-visible + .choice-body {
+    outline: 2px solid var(--gold-300);
+    outline-offset: 2px;
+}
+
+/* ---------- Roles ---------- */
+
+.badge-rol-admin       { color: #ffe29a; background: rgba(240, 190, 70, 0.16); border-color: rgba(240, 190, 70, 0.6); }
+.badge-rol-colaborador { color: #a9d4ff; background: rgba(110, 170, 240, 0.14); border-color: rgba(110, 170, 240, 0.55); }
+.badge-rol-visitante   { color: #c9d3e8; background: rgba(160, 175, 205, 0.12); border-color: rgba(160, 175, 205, 0.45); }
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 14px;
+    background: rgba(8, 16, 36, 0.8);
+}
+
+.profile-name {
+    display: block;
+    color: #fff;
+}
+
+.you {
+    font-weight: 400;
+    color: var(--gold-400);
+}
+
+/* ---------- Etiquetas ---------- */
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin-top: 0.25rem;
+}
+
+.tag {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #a9d4ff;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 170, 240, 0.45);
+    background: rgba(110, 170, 240, 0.1);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+a.tag:hover {
+    background: rgba(110, 170, 240, 0.22);
+    border-color: rgba(169, 212, 255, 0.8);
+}
+
+.tag small {
+    opacity: 0.7;
+}
+
+.tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.filter-chip {
+    display: inline-block;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy-900);
+    text-decoration: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+}
+
+/* ---------- Cabecera con varios botones y tablas ---------- */
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.results-count--spaced {
+    margin-bottom: 1rem;
+}
+
+.role-form {
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.input--sm {
+    width: auto;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.note--top {
+    margin: 0 0 1rem;
+}
+
+.form--flush {
+    margin-top: 0;
+}
+
+/* ---------- Pantalla de sistema ---------- */
+
+.sys-section {
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 16px;
+    background: rgba(8, 16, 36, 0.82);
+}
+
+.sys-title {
+    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gold-300);
+}
+
+.sys-note,
+.sys-detail,
+.sys-hint {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+.sys-note {
+    margin-bottom: 1rem;
+}
+
+.sys-detail {
+    margin-top: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.sys-hint {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+}
+
+.sys-detail code,
+.sys-section code {
+    font-size: 0.8rem;
+    color: var(--gold-200);
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+}
+
+.metric {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(5, 12, 30, 0.7);
+}
+
+.metric-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8c99b8;
+}
+
+.metric-value {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.demo-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.demo-result {
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+/* ==========================================================
+   AMPLIACION: roles, etiquetas, usuarios y pantalla de sistema
+   (agregar al FINAL de app.css)
+   ========================================================== */
+
+.auth-card--wide {
+    width: min(560px, 100%);
+}
+
+/* ---------- Rol junto al nombre, en la barra superior ---------- */
+
+.nav-role {
+    margin-left: 0.55rem;
+    padding-left: 0.55rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+    border-left: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+/* ---------- Eleccion de tipo de cuenta ---------- */
+
+.choice-field {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.choice-field legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gold-200);
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+
+.choice-body {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    background: rgba(5, 12, 30, 0.8);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.choice-body strong {
+    color: var(--gold-200);
+}
+
+.choice-body span {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+.choice input:checked + .choice-body {
+    border-color: var(--gold-300);
+    background: rgba(36, 56, 98, 0.55);
+    box-shadow: 0 0 0 3px rgba(240, 210, 140, 0.18);
+}
+
+.choice input:focus-visible + .choice-body {
+    outline: 2px solid var(--gold-300);
+    outline-offset: 2px;
+}
+
+/* ---------- Roles ---------- */
+
+.badge-rol-admin       { color: #ffe29a; background: rgba(240, 190, 70, 0.16); border-color: rgba(240, 190, 70, 0.6); }
+.badge-rol-colaborador { color: #a9d4ff; background: rgba(110, 170, 240, 0.14); border-color: rgba(110, 170, 240, 0.55); }
+.badge-rol-visitante   { color: #c9d3e8; background: rgba(160, 175, 205, 0.12); border-color: rgba(160, 175, 205, 0.45); }
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 14px;
+    background: rgba(8, 16, 36, 0.8);
+}
+
+.profile-name {
+    display: block;
+    color: #fff;
+}
+
+.you {
+    font-weight: 400;
+    color: var(--gold-400);
+}
+
+/* ---------- Etiquetas ---------- */
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin-top: 0.25rem;
+}
+
+.tag {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #a9d4ff;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 170, 240, 0.45);
+    background: rgba(110, 170, 240, 0.1);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+a.tag:hover {
+    background: rgba(110, 170, 240, 0.22);
+    border-color: rgba(169, 212, 255, 0.8);
+}
+
+.tag small {
+    opacity: 0.7;
+}
+
+.tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.filter-chip {
+    display: inline-block;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy-900);
+    text-decoration: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+}
+
+/* ---------- Cabecera con varios botones y tablas ---------- */
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.results-count--spaced {
+    margin-bottom: 1rem;
+}
+
+.role-form {
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.input--sm {
+    width: auto;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.note--top {
+    margin: 0 0 1rem;
+}
+
+.form--flush {
+    margin-top: 0;
+}
+
+/* ---------- Pantalla de sistema ---------- */
+
+.sys-section {
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 16px;
+    background: rgba(8, 16, 36, 0.82);
+}
+
+.sys-title {
+    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gold-300);
+}
+
+.sys-note,
+.sys-detail,
+.sys-hint {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+.sys-note {
+    margin-bottom: 1rem;
+}
+
+.sys-detail {
+    margin-top: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.sys-hint {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+}
+
+.sys-detail code,
+.sys-section code {
+    font-size: 0.8rem;
+    color: var(--gold-200);
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+}
+
+.metric {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(5, 12, 30, 0.7);
+}
+
+.metric-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8c99b8;
+}
+
+.metric-value {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.demo-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.demo-result {
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

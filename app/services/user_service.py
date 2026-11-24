@@ -25,7 +25,7 @@ def clean_form(form, allow_admin=False):
         allowed.add(ROLE_ADMIN)
 
     # Cualquier valor raro (por ejemplo "admin" en el registro publico)
-    # se convierte en Visitante: el rol nunca se asigna a ciegas.
+    # se convierte en Usuario: el rol nunca se asigna a ciegas.
     role = role_choice if role_choice in allowed else ROLE_VISITOR
 
     return {
